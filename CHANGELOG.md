@@ -1,3 +1,9 @@
+## [1.10.0-dev.6](https://github.com/dh6k/morphe-patches/compare/v1.10.0-dev.5...v1.10.0-dev.6) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+* **brave:** remove invalid Step 9 gatekeeper fingerprints and pin parameter types ([8ca2c01](https://github.com/dh6k/morphe-patches/commit/8ca2c01d9c0e2ab628b8a79441f1576add9f03c7))
+
 ## [1.10.0-dev.5](https://github.com/dh6k/morphe-patches/compare/v1.10.0-dev.4...v1.10.0-dev.5) (2026-12-16)
 
 ### 🐛 Bug Fixes
