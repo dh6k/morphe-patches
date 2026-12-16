@@ -1,3 +1,9 @@
+## [1.10.0-dev.5](https://github.com/dh6k/morphe-patches/compare/v1.10.0-dev.4...v1.10.0-dev.5) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+* **brave:** harden Brave Origin patch fingerprints, guards, and 9-switch gatekeepers ([00091ee](https://github.com/dh6k/morphe-patches/commit/00091ee32b34e2cda5055794f7fb1f7d5556d409))
+
 ## [1.10.0-dev.4](https://github.com/dh6k/morphe-patches/compare/v1.10.0-dev.3...v1.10.0-dev.4) (2026-11-11)
 
 ### 🐛 Bug Fixes

@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-11-11T05:57:36",
-  "description": "## [1.10.0-dev.4](https://github.com/dh6k/morphe-patches/compare/v1.10.0-dev.3...v1.10.0-dev.4) (2026-11-11)\n\n### 🐛 Bug Fixes\n\n* **brave:** match Origin purchase-data hook parameter order ([#48](https://github.com/dh6k/morphe-patches/issues/48)) ([3fa139a](https://github.com/dh6k/morphe-patches/commit/3fa139aad096a600f0e16b08d1797195f007ef99))",
-  "download_url": "https://github.com/dh6k/morphe-patches/releases/download/v1.10.0-dev.4/patches-1.10.0-dev.4.mpp",
+  "created_at": "2026-12-16T13:02:28",
+  "description": "## [1.10.0-dev.5](https://github.com/dh6k/morphe-patches/compare/v1.10.0-dev.4...v1.10.0-dev.5) (2026-12-16)\n\n### 🐛 Bug Fixes\n\n* **brave:** harden Brave Origin patch fingerprints, guards, and 9-switch gatekeepers ([00091ee](https://github.com/dh6k/morphe-patches/commit/00091ee32b34e2cda5055794f7fb1f7d5556d409))",
+  "download_url": "https://github.com/dh6k/morphe-patches/releases/download/v1.10.0-dev.5/patches-1.10.0-dev.5.mpp",
   "signature_download_url": "",
-  "version": "1.10.0-dev.4"
+  "version": "1.10.0-dev.5"
 }
