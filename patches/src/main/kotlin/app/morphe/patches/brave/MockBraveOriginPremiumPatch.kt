@@ -35,6 +35,9 @@ private const val PREFERENCE_CLASS =
 private const val PREFERENCE_ON_CHANGE_LISTENER_CLASS =
     "Landroidx/preference/Preference\$OnPreferenceChangeListener;"
 
+private const val PROFILE_CLASS =
+    "Lorg/chromium/chrome/browser/profiles/Profile;"
+
 // SharedPreferences key prefix for feature disable flags written by the preference change listener
 // and read by the feature gatekeeper methods.
 // Key: "brave_origin_off_<policyKey>", value: true = user disabled this feature.
@@ -67,53 +70,60 @@ internal data class OriginGatekeeperSpec(
     val policyKey: String,
     val anchorString: String,
     val polarity: GatekeeperPolarity,
-    val parameters: List<String>? = null,
+    val parameters: List<String>,
 ) {
-    fun toFingerprint(): Fingerprint =
-        if (parameters != null) {
-            Fingerprint(
-                returnType = "Z",
-                parameters = parameters,
-                strings = listOf(anchorString),
-            )
-        } else {
-            Fingerprint(
-                returnType = "Z",
-                strings = listOf(anchorString),
-            )
-        }
+    fun toFingerprint(): Fingerprint = Fingerprint(
+        returnType = "Z",
+        parameters = parameters,
+        strings = listOf(anchorString),
+    )
 }
 
+// Java-side policy / feature-flag gatekeepers that read SharedPreferences in Step 9.
+// Every spec pins its exact parameter signature so it can never accidentally match a
+// Preference.OnPreferenceChangeListener (Preference, Object)Z handler.
+//
+// Note: The remaining 4 Origin switches in ORIGIN_SWITCH_KEYS
+// (privacy_preserving_analytics_switch, email_aliases_switch, statistics_reporting_switch,
+// web_discovery_project_switch) do not have standalone Java boolean gatekeepers in Brave
+// Stable/Beta/Nightly — their pref strings either do not exist in Stable/Beta DEX
+// (brave.email_aliases.enabled) or only appear in void UI methods / onPreferenceChange
+// handlers (BravePrivacySettings, BraveSearchEnginesPreferences).
 internal val ORIGIN_GATEKEEPER_SPECS: List<OriginGatekeeperSpec> = listOf(
     OriginGatekeeperSpec(
         switchKey = "rewards_switch",
         policyKey = "BraveRewardsDisabled",
         anchorString = "brave.rewards.disabled_by_policy",
         polarity = GatekeeperPolarity.RETURNS_TRUE_WHEN_DISABLED,
+        parameters = listOf(PROFILE_CLASS),
     ),
     OriginGatekeeperSpec(
         switchKey = "news_switch",
         policyKey = "BraveNewsDisabled",
         anchorString = "brave.news.disabled_by_policy",
         polarity = GatekeeperPolarity.RETURNS_TRUE_WHEN_DISABLED,
+        parameters = listOf(PROFILE_CLASS),
     ),
     OriginGatekeeperSpec(
         switchKey = "wallet_switch",
         policyKey = "BraveWalletDisabled",
         anchorString = "brave.wallet.disabled_by_policy",
         polarity = GatekeeperPolarity.RETURNS_TRUE_WHEN_DISABLED,
+        parameters = listOf(PROFILE_CLASS),
     ),
     OriginGatekeeperSpec(
         switchKey = "vpn_switch",
         policyKey = "BraveVPNDisabled",
         anchorString = "brave.brave_vpn.disabled_by_policy",
         polarity = GatekeeperPolarity.RETURNS_TRUE_WHEN_DISABLED,
+        parameters = listOf(PROFILE_CLASS),
     ),
     OriginGatekeeperSpec(
         switchKey = "leo_ai_switch",
         policyKey = "BraveAIChatEnabled",
         anchorString = "brave.ai_chat.enabled_by_policy",
         polarity = GatekeeperPolarity.RETURNS_TRUE_WHEN_DISABLED,
+        parameters = listOf(PROFILE_CLASS),
     ),
     OriginGatekeeperSpec(
         switchKey = "leo_ai_switch",
@@ -121,30 +131,6 @@ internal val ORIGIN_GATEKEEPER_SPECS: List<OriginGatekeeperSpec> = listOf(
         anchorString = "AIChat",
         polarity = GatekeeperPolarity.RETURNS_TRUE_WHEN_ENABLED,
         parameters = emptyList(),
-    ),
-    OriginGatekeeperSpec(
-        switchKey = "privacy_preserving_analytics_switch",
-        policyKey = "BraveP3AEnabled",
-        anchorString = "brave.p3a.enabled",
-        polarity = GatekeeperPolarity.RETURNS_TRUE_WHEN_ENABLED,
-    ),
-    OriginGatekeeperSpec(
-        switchKey = "email_aliases_switch",
-        policyKey = "BraveEmailAliasesEnabled",
-        anchorString = "brave.email_aliases.enabled",
-        polarity = GatekeeperPolarity.RETURNS_TRUE_WHEN_ENABLED,
-    ),
-    OriginGatekeeperSpec(
-        switchKey = "statistics_reporting_switch",
-        policyKey = "BraveStatsPingEnabled",
-        anchorString = "brave.stats.reporting_enabled",
-        polarity = GatekeeperPolarity.RETURNS_TRUE_WHEN_ENABLED,
-    ),
-    OriginGatekeeperSpec(
-        switchKey = "web_discovery_project_switch",
-        policyKey = "BraveWebDiscoveryEnabled",
-        anchorString = "brave.web_discovery_enabled",
-        polarity = GatekeeperPolarity.RETURNS_TRUE_WHEN_ENABLED,
     ),
 )
 
@@ -509,7 +495,7 @@ val braveOriginPatch = bytecodePatch(
         //    → we normalize all keys as "off=true means feature disabled".
         //
         //  The gatekeeper methods below read these SharedPreferences keys via
-        //  contains() to enforce user state across all 9 Origin switches.
+        //  contains() to enforce user state for features with Java-side gatekeepers.
         //
         //  Obfuscated method and field names change between Brave versions. Resolve
         //  them from stable switch/policy strings and the original listener bytecode.
@@ -660,10 +646,10 @@ val braveOriginPatch = bytecodePatch(
         }
         b5Method.addInstructions(listenerPutIndex + 1, "return-void")
 
-        // ── 9. Gatekeeper patches: read SharedPreferences to enforce all 9 switches ───
+        // ── 9. Gatekeeper patches: read SharedPreferences to enforce feature state ───
         //
-        //  Every gatekeeper fingerprint pins returnType = "Z", verifies at least
-        //  2 local registers, and uses 2-register SharedPreferences.contains().
+        //  Every gatekeeper fingerprint pins returnType = "Z" and exact parameters,
+        //  verifies at least 2 local registers, and uses 2-register SharedPreferences.contains().
         for (spec in ORIGIN_GATEKEEPER_SPECS) {
             val gatekeeperMethod = spec.toFingerprint().method
             requireLocalRegisters(
