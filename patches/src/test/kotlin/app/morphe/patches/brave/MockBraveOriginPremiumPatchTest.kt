@@ -176,17 +176,49 @@ class MockBraveOriginPremiumPatchTest {
     }
 
     @Test
-    fun `gatekeepers cover all 9 Origin switches with boolean return types and 2-register contains smali`() {
+    fun `gatekeepers pin boolean return type and exact parameters for real Java gatekeepers`() {
         assertEquals(9, ORIGIN_SWITCH_KEYS.size)
-        val coveredSwitches = ORIGIN_GATEKEEPER_SPECS.map { it.switchKey }.toSet()
-        assertEquals(ORIGIN_SWITCH_KEYS.toSet(), coveredSwitches)
+        assertEquals(6, ORIGIN_GATEKEEPER_SPECS.size)
+        assertEquals(
+            setOf(
+                "rewards_switch",
+                "news_switch",
+                "wallet_switch",
+                "vpn_switch",
+                "leo_ai_switch",
+            ),
+            ORIGIN_GATEKEEPER_SPECS.map { it.switchKey }.toSet(),
+        )
+
+        val nonGatekeeperAnchors = setOf(
+            "brave.email_aliases.enabled",
+            "brave.p3a.enabled",
+            "brave.stats.reporting_enabled",
+            "brave.web_discovery_enabled",
+        )
+        val preferenceChangeParams = listOf("Landroidx/preference/Preference;", "Ljava/lang/Object;")
 
         for (spec in ORIGIN_GATEKEEPER_SPECS) {
+            assertFalse(
+                spec.anchorString in nonGatekeeperAnchors,
+                "Gatekeeper ${spec.switchKey} must not target non-gatekeeper pref ${spec.anchorString}",
+            )
+
             val fingerprint = spec.toFingerprint()
             assertEquals(
                 "Z",
                 fingerprint.declaredField("returnType"),
                 "Gatekeeper ${spec.switchKey} (${spec.anchorString}) must pin returnType=Z",
+            )
+            val params = fingerprint.declaredField("parameters")
+            assertEquals(
+                spec.parameters,
+                params,
+                "Gatekeeper ${spec.switchKey} (${spec.anchorString}) must pin exact parameters",
+            )
+            assertFalse(
+                params == preferenceChangeParams,
+                "Gatekeeper ${spec.switchKey} must never match OnPreferenceChangeListener",
             )
 
             val smali = gatekeeperSmali(spec.policyKey, spec.polarity)
