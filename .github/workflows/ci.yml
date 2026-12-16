@@ -1,0 +1,143 @@
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - dev
+      - main
+  push:
+    branches:
+      - dev
+      - main
+  schedule:
+    # Daily upstream Brave Nightly/Beta/Stable compatibility check (04:23 UTC).
+    - cron: '23 4 * * *'
+  workflow_dispatch:
+  workflow_call:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+  packages: read
+
+env:
+  MORPHE_CLI_VERSION: v2.7.0
+  MORPHE_CLI_JAR: morphe-desktop-2.7.0-all.jar
+  MORPHE_CLI_SHA256: 7d6a28a58bd772f80646f6c4aa3bf5fae7836ded0702705750a5bd5d6144b583
+
+jobs:
+  unit-tests:
+    name: Unit tests and build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'gradle'
+
+      - name: Run unit tests and build patches bundle
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ./gradlew :patches:test :patches:buildAndroid --no-daemon
+
+      - name: Upload built patches bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: patches-bundle
+          path: patches/build/libs/patches-*.mpp
+          retention-days: 1
+          if-no-files-found: error
+
+  apk-smoke:
+    name: APK smoke (${{ matrix.name }})
+    needs: unit-tests
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Brave Stable
+            channel: release-android
+            package: com.brave.browser
+          - name: Brave Beta
+            channel: beta-android
+            package: com.brave.browser_beta
+          - name: Brave Nightly
+            channel: nightly-android
+            package: com.brave.browser_nightly
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Download built patches bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: patches-bundle
+          path: build-artifacts
+
+      - name: Cache Morphe CLI
+        id: cache_cli
+        uses: actions/cache@v4
+        with:
+          path: .cache/morphe-cli/${{ env.MORPHE_CLI_JAR }}
+          key: morphe-cli-${{ env.MORPHE_CLI_VERSION }}
+
+      - name: Download and verify Morphe CLI
+        run: |
+          mkdir -p .cache/morphe-cli
+          cli_path=".cache/morphe-cli/${MORPHE_CLI_JAR}"
+          if [ ! -f "$cli_path" ]; then
+            curl -fsSL --retry 3 --retry-delay 2 \
+              "https://github.com/MorpheApp/morphe-desktop/releases/download/${MORPHE_CLI_VERSION}/${MORPHE_CLI_JAR}" \
+              -o "$cli_path"
+          fi
+          echo "${MORPHE_CLI_SHA256}  ${cli_path}" | sha256sum -c -
+
+      - name: Resolve current ${{ matrix.name }} release
+        id: resolve_brave
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash .github/scripts/resolve_brave_release.sh "${{ matrix.channel }}" BraveMonoarm64.apk
+
+      - name: Cache ${{ matrix.name }} APK
+        id: cache_apk
+        uses: actions/cache@v4
+        with:
+          path: .cache/brave-apks/${{ matrix.channel }}/BraveMonoarm64.apk
+          key: brave-apk-${{ matrix.channel }}-${{ steps.resolve_brave.outputs.tag }}
+
+      - name: Download ${{ matrix.name }} APK
+        if: steps.cache_apk.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ".cache/brave-apks/${{ matrix.channel }}"
+          curl -fsSL --retry 3 --retry-delay 2 \
+            "${{ steps.resolve_brave.outputs.download_url }}" \
+            -o ".cache/brave-apks/${{ matrix.channel }}/BraveMonoarm64.apk"
+
+      - name: Patch ${{ matrix.name }} (${{ steps.resolve_brave.outputs.tag }}) with Brave Origin
+        run: |
+          mpp_file=$(find build-artifacts -maxdepth 1 -name 'patches-*.mpp' | head -n 1)
+          if [ -z "$mpp_file" ]; then
+            echo "::error::No patches-*.mpp artifact found in build-artifacts/" >&2
+            exit 1
+          fi
+          bash .github/scripts/verify_apk_smoke.sh \
+            ".cache/morphe-cli/${MORPHE_CLI_JAR}" \
+            "$mpp_file" \
+            ".cache/brave-apks/${{ matrix.channel }}/BraveMonoarm64.apk" \
+            "smoke-out/${{ matrix.channel }}" \
+            "Brave Origin"

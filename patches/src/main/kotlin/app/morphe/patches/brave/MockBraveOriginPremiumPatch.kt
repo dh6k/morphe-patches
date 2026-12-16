@@ -162,7 +162,7 @@ internal val purchaseDataHookFingerprint = Fingerprint(
 // Const-string literals referenced by a method body. Used for custom matchers
 // that must tolerate Brave's log-string drift (e.g. "... profile is null" →
 // "... prefs are unavailable") while still anchoring on stable pref keys.
-private fun Method.constStrings(): List<String> =
+internal fun Method.constStrings(): List<String> =
     implementation?.instructions?.mapNotNull { instruction ->
         ((instruction as? ReferenceInstruction)?.reference as? StringReference)?.string
     } ?: emptyList()
