@@ -176,23 +176,6 @@ class MockBraveOriginPremiumPatchTest {
     }
 
     @Test
-    fun `decodeResourcesIfSupported invokes decode when available and no-ops otherwise`() {
-        class Patcher23Context {
-            var decodedPattern: String? = null
-            @Suppress("unused")
-            fun decode(pattern: String) {
-                decodedPattern = pattern
-            }
-        }
-        val patcher23 = Patcher23Context()
-        assertTrue(decodeResourcesIfSupported(patcher23, "res/xml/**"))
-        assertEquals("res/xml/**", patcher23.decodedPattern)
-
-        val patcher115 = Any()
-        assertFalse(decodeResourcesIfSupported(patcher115, "res/xml/**"))
-    }
-
-    @Test
     fun `gatekeepers cover all 9 Origin switches with boolean return types and 2-register contains smali`() {
         assertEquals(9, ORIGIN_SWITCH_KEYS.size)
         val coveredSwitches = ORIGIN_GATEKEEPER_SPECS.map { it.switchKey }.toSet()

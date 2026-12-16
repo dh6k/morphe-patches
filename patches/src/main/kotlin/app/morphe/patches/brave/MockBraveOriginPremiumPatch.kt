@@ -24,7 +24,6 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import org.w3c.dom.Document
 import org.w3c.dom.Element
-import java.lang.reflect.InvocationTargetException
 import java.util.logging.Logger
 
 private const val ORIGIN_PREFERENCES_CLASS =
@@ -167,37 +166,6 @@ private fun Method.constStrings(): List<String> =
     implementation?.instructions?.mapNotNull { instruction ->
         ((instruction as? ReferenceInstruction)?.reference as? StringReference)?.string
     } ?: emptyList()
-
-internal fun decodeResourcesIfSupported(context: Any, pattern: String): Boolean {
-    val methods = context.javaClass.methods
-    val singleStringDecode = methods.firstOrNull { method ->
-        method.name == "decode" &&
-            method.parameterTypes.size == 1 &&
-            method.parameterTypes[0] == String::class.java
-    }
-    if (singleStringDecode != null) {
-        try {
-            singleStringDecode.invoke(context, pattern)
-            return true
-        } catch (e: InvocationTargetException) {
-            throw e.targetException ?: e
-        }
-    }
-    val varargDecode = methods.firstOrNull { method ->
-        method.name == "decode" &&
-            method.parameterTypes.size == 1 &&
-            method.parameterTypes[0] == Array<String>::class.java
-    }
-    if (varargDecode != null) {
-        try {
-            varargDecode.invoke(context, arrayOf(pattern))
-            return true
-        } catch (e: InvocationTargetException) {
-            throw e.targetException ?: e
-        }
-    }
-    return false
-}
 
 internal fun applyOriginSwitchDefaults(
     doc: Document,
@@ -373,9 +341,10 @@ private val braveOriginResourcePatch = resourcePatch(
     execute {
         // The preferences XML filename is obfuscated and changes between Brave versions.
         // Find the correct file by scanning all res/xml/*.xml files for our switch keys.
-        // Morphe Patcher 2.3.0+ decodes resources on request, so decode res/xml/** first
-        // when the context supports it.
-        decodeResourcesIfSupported(this, "res/xml/**")
+        // Patcher 2.3.0 decodes resources on request: a directory only holds
+        // the files decoded so far, so a patch that lists it must decode first
+        // (ResourcePatchContext KDoc).
+        decode("res/xml/**")
         val xmlDir = get("res/xml")
         val targetFile = xmlDir.listFiles()
             ?.filter { it.extension == "xml" }
