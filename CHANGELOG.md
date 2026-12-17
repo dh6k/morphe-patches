@@ -1,3 +1,9 @@
+## [1.10.0-dev.7](https://github.com/dh6k/morphe-patches/compare/v1.10.0-dev.6...v1.10.0-dev.7) (2026-12-17)
+
+### 🐛 Bug Fixes
+
+* **brave:** centralize Brave APK/APKM compatibility targets and add contract tests ([9975fd6](https://github.com/dh6k/morphe-patches/commit/9975fd6c526aa04f30b58c2bc803db2790daffd8))
+
 ## [1.10.0-dev.6](https://github.com/dh6k/morphe-patches/compare/v1.10.0-dev.5...v1.10.0-dev.6) (2026-12-16)
 
 ### 🐛 Bug Fixes

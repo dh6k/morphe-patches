@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.10.0-dev.6",
+  "version": "1.10.0-dev.7",
   "patches": [
     {
       "name": "Block Quetta bundled extension installation",
@@ -94,6 +94,24 @@
           "name": "Brave Beta",
           "description": null,
           "apkFileType": "APK",
+          "appIconColor": "#FF4500",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        },
+        {
+          "packageName": "com.brave.browser_beta",
+          "name": "Brave Beta APKM",
+          "description": null,
+          "apkFileType": "APKM",
           "appIconColor": "#FF4500",
           "signatures": null,
           "formFactor": "MOBILE",
@@ -211,6 +229,24 @@
           "packageName": "com.brave.browser",
           "name": "Brave Browser",
           "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#FF4500",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        },
+        {
+          "packageName": "com.brave.browser",
+          "name": "Brave Browser APKM",
+          "description": null,
           "apkFileType": "APKM",
           "appIconColor": "#FF4500",
           "signatures": null,
@@ -229,6 +265,24 @@
           "packageName": "com.brave.browser_beta",
           "name": "Brave Beta",
           "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#FF4500",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        },
+        {
+          "packageName": "com.brave.browser_beta",
+          "name": "Brave Beta APKM",
+          "description": null,
           "apkFileType": "APKM",
           "appIconColor": "#FF4500",
           "signatures": null,
@@ -246,6 +300,24 @@
         {
           "packageName": "com.brave.browser_nightly",
           "name": "Brave Nightly",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#FF4500",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        },
+        {
+          "packageName": "com.brave.browser_nightly",
+          "name": "Brave Nightly APKM",
           "description": null,
           "apkFileType": "APKM",
           "appIconColor": "#FF4500",
@@ -274,6 +346,24 @@
           "packageName": "com.brave.browser",
           "name": "Brave Browser",
           "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#FF4500",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        },
+        {
+          "packageName": "com.brave.browser",
+          "name": "Brave Browser APKM",
+          "description": null,
           "apkFileType": "APKM",
           "appIconColor": "#FF4500",
           "signatures": null,
@@ -292,6 +382,24 @@
           "packageName": "com.brave.browser_beta",
           "name": "Brave Beta",
           "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#FF4500",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        },
+        {
+          "packageName": "com.brave.browser_beta",
+          "name": "Brave Beta APKM",
+          "description": null,
           "apkFileType": "APKM",
           "appIconColor": "#FF4500",
           "signatures": null,
@@ -309,6 +417,24 @@
         {
           "packageName": "com.brave.browser_nightly",
           "name": "Brave Nightly",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#FF4500",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        },
+        {
+          "packageName": "com.brave.browser_nightly",
+          "name": "Brave Nightly APKM",
           "description": null,
           "apkFileType": "APKM",
           "appIconColor": "#FF4500",
@@ -374,6 +500,24 @@
           "name": "Brave Beta",
           "description": null,
           "apkFileType": "APK",
+          "appIconColor": "#FF4500",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        },
+        {
+          "packageName": "com.brave.browser_beta",
+          "name": "Brave Beta APKM",
+          "description": null,
+          "apkFileType": "APKM",
           "appIconColor": "#FF4500",
           "signatures": null,
           "formFactor": "MOBILE",
@@ -472,6 +616,24 @@
           "packageName": "com.brave.browser",
           "name": "Brave Browser",
           "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#FF4500",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        },
+        {
+          "packageName": "com.brave.browser",
+          "name": "Brave Browser APKM",
+          "description": null,
           "apkFileType": "APKM",
           "appIconColor": "#FF4500",
           "signatures": null,
@@ -490,6 +652,24 @@
           "packageName": "com.brave.browser_beta",
           "name": "Brave Beta",
           "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#FF4500",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        },
+        {
+          "packageName": "com.brave.browser_beta",
+          "name": "Brave Beta APKM",
+          "description": null,
           "apkFileType": "APKM",
           "appIconColor": "#FF4500",
           "signatures": null,
@@ -507,6 +687,24 @@
         {
           "packageName": "com.brave.browser_nightly",
           "name": "Brave Nightly",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#FF4500",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        },
+        {
+          "packageName": "com.brave.browser_nightly",
+          "name": "Brave Nightly APKM",
           "description": null,
           "apkFileType": "APKM",
           "appIconColor": "#FF4500",
