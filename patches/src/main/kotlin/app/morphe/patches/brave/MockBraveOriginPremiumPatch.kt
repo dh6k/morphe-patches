@@ -7,9 +7,6 @@ import app.morphe.patcher.extensions.InstructionExtensions.removeInstructions
 import app.morphe.patcher.methodCall
 import app.morphe.patcher.opcode
 import app.morphe.patcher.string
-import app.morphe.patcher.patch.ApkFileType
-import app.morphe.patcher.patch.AppTarget
-import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.patch.resourcePatch
@@ -297,25 +294,6 @@ internal fun gatekeeperSmali(
     """.trimIndent()
 }
 
-private fun braveCompatibility(
-    name: String,
-    packageName: String,
-    experimental: Boolean = false,
-    version: String? = null,
-) = Compatibility(
-    name = name,
-    packageName = packageName,
-    apkFileType = ApkFileType.APKM,
-    appIconColor = 0xFF4500,
-    targets = listOf(AppTarget(version = version, isExperimental = experimental)),
-)
-
-private fun braveCompatibilities() = listOf(
-    braveCompatibility("Brave Browser", "com.brave.browser", version = null),
-    braveCompatibility("Brave Beta", "com.brave.browser_beta", experimental = true),
-    braveCompatibility("Brave Nightly", "com.brave.browser_nightly", experimental = true),
-)
-
 // Sets XML defaultValue="true" on all Origin preference switches so they
 // display as ON before b5() runs. Merged from EnableBraveOriginPatch.
 private val braveOriginResourcePatch = resourcePatch(
@@ -323,7 +301,7 @@ private val braveOriginResourcePatch = resourcePatch(
     description = "Sets Origin preference switches to enabled by default.",
     default = false,
 ) {
-    compatibleWith(*braveCompatibilities().toTypedArray())
+    compatibleWith(*braveCompatibilities(stableExperimental = false).toTypedArray())
     execute {
         // The preferences XML filename is obfuscated and changes between Brave versions.
         // Find the correct file by scanning all res/xml/*.xml files for our switch keys.
@@ -352,7 +330,7 @@ val braveOriginPatch = bytecodePatch(
     description = "Unlocks Brave Origin and enables feature toggle controls.",
     default = true,
 ) {
-    compatibleWith(*braveCompatibilities().toTypedArray())
+    compatibleWith(*braveCompatibilities(stableExperimental = false).toTypedArray())
 
     dependsOn(braveOriginResourcePatch)
 

@@ -14,10 +14,7 @@ package app.morphe.patches.brave
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.removeInstructions
-import app.morphe.patcher.patch.ApkFileType
-import app.morphe.patcher.patch.AppTarget
 import app.morphe.patcher.patch.BytecodePatch
-import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.ImageSize
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.ResourcePatch
@@ -236,37 +233,13 @@ private val PNG_SIGNATURE = byteArrayOf(
 )
 private val IHDR_CHUNK = byteArrayOf(0x49, 0x48, 0x44, 0x52)
 
-private fun customNtpWallpaperCompatibilities() = listOf(
-    Compatibility(
-        name = "Brave Browser",
-        packageName = "com.brave.browser",
-        apkFileType = ApkFileType.APKM,
-        appIconColor = 0xFF4500,
-        targets = listOf(AppTarget(version = null, isExperimental = true)),
-    ),
-    Compatibility(
-        name = "Brave Beta",
-        packageName = "com.brave.browser_beta",
-        apkFileType = ApkFileType.APKM,
-        appIconColor = 0xFF4500,
-        targets = listOf(AppTarget(version = null, isExperimental = true)),
-    ),
-    Compatibility(
-        name = "Brave Nightly",
-        packageName = "com.brave.browser_nightly",
-        apkFileType = ApkFileType.APKM,
-        appIconColor = 0xFF4500,
-        targets = listOf(AppTarget(version = null, isExperimental = true)),
-    ),
-)
-
 // Options live on the public patch; this dependency only materializes the PNG.
 private val customNtpWallpaperResourcePatch: ResourcePatch = resourcePatch(
     name = "Custom NTP wallpaper resources",
     description = "Installs the patch-time wallpaper PNG as a Brave drawable.",
     default = false,
 ) {
-    compatibleWith(*customNtpWallpaperCompatibilities().toTypedArray())
+    compatibleWith(*braveCompatibilities(stableExperimental = true).toTypedArray())
     execute {
         val sourcePath = customNtpWallpaperPatch.options["customWallpaper"].value as? String
         val trimmed = sourcePath?.trim().orEmpty()
@@ -297,7 +270,7 @@ val customNtpWallpaperPatch: BytecodePatch = bytecodePatch(
 ) {
     dependsOn(customNtpWallpaperResourcePatch)
     extendWith("extensions/extension.mpe")
-    compatibleWith(*customNtpWallpaperCompatibilities().toTypedArray())
+    compatibleWith(*braveCompatibilities(stableExperimental = true).toTypedArray())
 
     val customWallpaperPath by imageOption(
         key = "customWallpaper",

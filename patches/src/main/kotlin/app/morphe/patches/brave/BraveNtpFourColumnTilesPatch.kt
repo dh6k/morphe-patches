@@ -39,10 +39,7 @@ package app.morphe.patches.brave
 
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
-import app.morphe.patcher.patch.ApkFileType
-import app.morphe.patcher.patch.AppTarget
 import app.morphe.patcher.patch.BytecodePatch
-import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.bytecodePatch
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.OffsetInstruction
@@ -128,30 +125,6 @@ internal fun findSkipBranchIndex(instructions: List<Instruction>, writeIndex: In
  */
 internal fun forceGridModeWriteSmali(): String = "nop"
 
-private fun ntpFourColumnCompatibilities() = listOf(
-    Compatibility(
-        name = "Brave Browser",
-        packageName = "com.brave.browser",
-        apkFileType = ApkFileType.APKM,
-        appIconColor = 0xFF4500,
-        targets = listOf(AppTarget(version = null, isExperimental = true)),
-    ),
-    Compatibility(
-        name = "Brave Beta",
-        packageName = "com.brave.browser_beta",
-        apkFileType = ApkFileType.APKM,
-        appIconColor = 0xFF4500,
-        targets = listOf(AppTarget(version = null, isExperimental = true)),
-    ),
-    Compatibility(
-        name = "Brave Nightly",
-        packageName = "com.brave.browser_nightly",
-        apkFileType = ApkFileType.APKM,
-        appIconColor = 0xFF4500,
-        targets = listOf(AppTarget(version = null, isExperimental = true)),
-    ),
-)
-
 /**
  * Experimental version-unpinned patch (issue #24): keeps Brave's NTP pinned and
  * most-visited tiles in a four-column grid that extends downwards, the layout
@@ -172,7 +145,7 @@ val braveNtpFourColumnTilesPatch: BytecodePatch = bytecodePatch(
         "Default off.",
     default = false,
 ) {
-    compatibleWith(*ntpFourColumnCompatibilities().toTypedArray())
+    compatibleWith(*braveCompatibilities(stableExperimental = true).toTypedArray())
 
     execute {
         val method = NtpTilesGridModeWriterFingerprint.methodOrNull
