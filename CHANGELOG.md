@@ -1,3 +1,45 @@
+## [1.10.0-dev.7](https://github.com/dh6k/morphe-patches/compare/v1.10.0-dev.6...v1.10.0-dev.7) (2026-12-17)
+
+### 🐛 Bug Fixes
+
+* **brave:** centralize Brave APK/APKM compatibility targets and add contract tests ([9975fd6](https://github.com/dh6k/morphe-patches/commit/9975fd6c526aa04f30b58c2bc803db2790daffd8))
+
+## [1.10.0-dev.6](https://github.com/dh6k/morphe-patches/compare/v1.10.0-dev.5...v1.10.0-dev.6) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+* **brave:** remove invalid Step 9 gatekeeper fingerprints and pin parameter types ([8ca2c01](https://github.com/dh6k/morphe-patches/commit/8ca2c01d9c0e2ab628b8a79441f1576add9f03c7))
+
+## [1.10.0-dev.5](https://github.com/dh6k/morphe-patches/compare/v1.10.0-dev.4...v1.10.0-dev.5) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+* **brave:** harden Brave Origin patch fingerprints, guards, and 9-switch gatekeepers ([00091ee](https://github.com/dh6k/morphe-patches/commit/00091ee32b34e2cda5055794f7fb1f7d5556d409))
+
+## [1.10.0-dev.4](https://github.com/dh6k/morphe-patches/compare/v1.10.0-dev.3...v1.10.0-dev.4) (2026-11-11)
+
+### 🐛 Bug Fixes
+
+* **brave:** match Origin purchase-data hook parameter order ([#48](https://github.com/dh6k/morphe-patches/issues/48)) ([3fa139a](https://github.com/dh6k/morphe-patches/commit/3fa139aad096a600f0e16b08d1797195f007ef99))
+
+## [1.10.0-dev.3](https://github.com/dh6k/morphe-patches/compare/v1.10.0-dev.2...v1.10.0-dev.3) (2026-11-10)
+
+### 🐛 Bug Fixes
+
+* **helium:** declare amoled_window_background in day colors (issue [#47](https://github.com/dh6k/morphe-patches/issues/47)) ([f63ebf6](https://github.com/dh6k/morphe-patches/commit/f63ebf69cbc354754c972c4250b48cc14d656ca8)), closes [#ffffffff](https://github.com/dh6k/morphe-patches/issues/ffffffff)
+
+## [1.10.0-dev.2](https://github.com/dh6k/morphe-patches/compare/v1.10.0-dev.1...v1.10.0-dev.2) (2026-11-10)
+
+### ✨ New Features
+
+* **helium:** add Titanium AMOLED theme patch (issue [#47](https://github.com/dh6k/morphe-patches/issues/47)) ([4565f3a](https://github.com/dh6k/morphe-patches/commit/4565f3a31d438c33e334b32131ebaf7da388a7c3)), closes [121212/#1A1A1A](https://github.com/121212/morphe-patches/issues/1A1A1A) [#c6c6c6](https://github.com/dh6k/morphe-patches/issues/c6c6c6)
+
+## [1.10.0-dev.1](https://github.com/dh6k/morphe-patches/compare/v1.9.0...v1.10.0-dev.1) (2026-10-30)
+
+### ✨ New Features
+
+* **bare:** port keep-alive patch to Bare Browser ([ce8c590](https://github.com/dh6k/morphe-patches/commit/ce8c59082778975ac2dd5e0a0ddae68f2a8c2dd4))
+
 ## [1.9.0](https://github.com/dh6k/morphe-patches/compare/v1.8.0...v1.9.0) (2026-10-22)
 
 ### 🐛 Bug Fixes

@@ -46,10 +46,7 @@ package app.morphe.patches.brave
 
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
-import app.morphe.patcher.patch.ApkFileType
-import app.morphe.patcher.patch.AppTarget
 import app.morphe.patcher.patch.BytecodePatch
-import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.ResourcePatch
 import app.morphe.patcher.patch.booleanOption
@@ -1456,51 +1453,13 @@ internal fun isDedicatedDynamicColorsGetter(
     return APPEARANCE_PREF_KEY_HINTS.none { hint -> strings.any { it.contains(hint) } }
 }
 
-private fun amoledCompatibilities() = listOf(
-    Compatibility(
-        name = "Brave Browser",
-        packageName = "com.brave.browser",
-        apkFileType = ApkFileType.APK,
-        appIconColor = 0xFF4500,
-        targets = listOf(AppTarget(version = null, isExperimental = false)),
-    ),
-    Compatibility(
-        name = "Brave Browser APKM",
-        packageName = "com.brave.browser",
-        apkFileType = ApkFileType.APKM,
-        appIconColor = 0xFF4500,
-        targets = listOf(AppTarget(version = null, isExperimental = false)),
-    ),
-    Compatibility(
-        name = "Brave Beta",
-        packageName = "com.brave.browser_beta",
-        apkFileType = ApkFileType.APK,
-        appIconColor = 0xFF4500,
-        targets = listOf(AppTarget(version = null, isExperimental = true)),
-    ),
-    Compatibility(
-        name = "Brave Nightly",
-        packageName = "com.brave.browser_nightly",
-        apkFileType = ApkFileType.APK,
-        appIconColor = 0xFF4500,
-        targets = listOf(AppTarget(version = null, isExperimental = true)),
-    ),
-    Compatibility(
-        name = "Brave Nightly APKM",
-        packageName = "com.brave.browser_nightly",
-        apkFileType = ApkFileType.APKM,
-        appIconColor = 0xFF4500,
-        targets = listOf(AppTarget(version = null, isExperimental = true)),
-    ),
-)
-
 // Options live on the public patch; this dependency owns the resource rewrite.
 private val braveAmoledResourcePatch: ResourcePatch = resourcePatch(
     name = "Brave AMOLED theme resources",
     description = "Rewrites Brave dark chrome surfaces and Material You dark roles.",
     default = false,
 ) {
-    compatibleWith(*amoledCompatibilities().toTypedArray())
+    compatibleWith(*braveCompatibilities(stableExperimental = false).toTypedArray())
     execute {
         val background = normalizeOpaqueHex(
             braveAmoledThemePatch.options["backgroundColor"].value as? String ?: "#000000",
@@ -1509,7 +1468,15 @@ private val braveAmoledResourcePatch: ResourcePatch = resourcePatch(
             ?.let { normalizeOpaqueHex(it) }
         val accent = (braveAmoledThemePatch.options["accentColor"].value as? String)
             ?.let { normalizeOpaqueHex(it) }
-        val res = get("res")
+        val res = run {
+            // Patcher 2.3.0 decodes resources on request: a directory only holds
+            // the files decoded so far, so a patch that lists it must decode first
+            // (ResourcePatchContext KDoc). This patch lists values*/layout*/
+            // drawable*/color* and checks files by isFile, so decode the whole
+            // res tree up front — the same work 1.15.0 did before patches ran.
+            decode("res/**")
+            get("res")
+        }
         if (!res.isDirectory) {
             throw PatchException("Decoded res/ directory not found")
         }
@@ -1576,7 +1543,7 @@ val braveAmoledThemePatch: BytecodePatch = bytecodePatch(
         "Default off.",
     default = false,
 ) {
-    compatibleWith(*amoledCompatibilities().toTypedArray())
+    compatibleWith(*braveCompatibilities(stableExperimental = false).toTypedArray())
     dependsOn(braveAmoledResourcePatch)
 
     val backgroundColor by colorOption(

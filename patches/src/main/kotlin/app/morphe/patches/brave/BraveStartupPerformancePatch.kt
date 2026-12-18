@@ -20,9 +20,6 @@ package app.morphe.patches.brave
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
-import app.morphe.patcher.patch.ApkFileType
-import app.morphe.patcher.patch.AppTarget
-import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.patch.resourcePatch
 import org.w3c.dom.Element
@@ -40,8 +37,19 @@ internal val partnerCallbackAnchors = listOf(
     "setOnInitializeAsyncFinished",
 )
 
+/**
+ * Anchor for the partner-homepage length guard, `h(GURL)Z` in
+ * `PartnerBrowserCustomizations`. The log line is built from two const-strings:
+ * `"The homepage URL \""` + url + `"\" is too long."`. The anchor must be the
+ * FULL const-string `"\" is too long."` — the bare fragment `"is too long."`
+ * is not a standalone string in Brave (it only occurs inside two unrelated
+ * strings), so under Patcher 2.0.0+ exact string matching the fingerprint
+ * could never match. Verified standalone ×1 in classes5.dex of Brave 1.99.42
+ * and 1.101.25. The full string also matches under pre-2.0.0 CONTAINS
+ * semantics, so old Managers are unaffected.
+ */
 internal val partnerHomepageRejectAnchors = listOf(
-    "is too long.",
+    "\" is too long.",
 )
 
 internal val partnerDelegateUrlAnchors = listOf(
@@ -77,51 +85,13 @@ internal fun forceExtractNativeLibs(document: org.w3c.dom.Document) {
     app.setAttribute("android:extractNativeLibs", "true")
 }
 
-private fun braveStartupCompatibilities() = listOf(
-    Compatibility(
-        name = "Brave Browser",
-        packageName = "com.brave.browser",
-        apkFileType = ApkFileType.APK,
-        appIconColor = 0xFF4500,
-        targets = listOf(AppTarget(version = null, isExperimental = false)),
-    ),
-    Compatibility(
-        name = "Brave Browser APKM",
-        packageName = "com.brave.browser",
-        apkFileType = ApkFileType.APKM,
-        appIconColor = 0xFF4500,
-        targets = listOf(AppTarget(version = null, isExperimental = false)),
-    ),
-    Compatibility(
-        name = "Brave Beta",
-        packageName = "com.brave.browser_beta",
-        apkFileType = ApkFileType.APK,
-        appIconColor = 0xFF4500,
-        targets = listOf(AppTarget(version = null, isExperimental = true)),
-    ),
-    Compatibility(
-        name = "Brave Nightly",
-        packageName = "com.brave.browser_nightly",
-        apkFileType = ApkFileType.APK,
-        appIconColor = 0xFF4500,
-        targets = listOf(AppTarget(version = null, isExperimental = true)),
-    ),
-    Compatibility(
-        name = "Brave Nightly APKM",
-        packageName = "com.brave.browser_nightly",
-        apkFileType = ApkFileType.APKM,
-        appIconColor = 0xFF4500,
-        targets = listOf(AppTarget(version = null, isExperimental = true)),
-    ),
-)
-
 // 16 KB page / BTI compatibility: extracted libs load reliably across ARM64 devices.
 private val braveNativeExtractionPatch = resourcePatch(
     name = "Brave Native Library Extraction Compatibility",
     description = "Enforces android:extractNativeLibs=true for 16 KB page and BTI compatibility.",
     default = true,
 ) {
-    compatibleWith(*braveStartupCompatibilities().toTypedArray())
+    compatibleWith(*braveCompatibilities(stableExperimental = false).toTypedArray())
     execute {
         val manifestFile = get("AndroidManifest.xml")
         if (!manifestFile.exists()) {
@@ -142,7 +112,7 @@ val braveStartupPerformanceOptimizationPatch = bytecodePatch(
         "immediately, and forces partner homepage and incognito lockdown gates closed.",
     default = true,
 ) {
-    compatibleWith(*braveStartupCompatibilities().toTypedArray())
+    compatibleWith(*braveCompatibilities(stableExperimental = false).toTypedArray())
     dependsOn(braveNativeExtractionPatch)
 
     execute {
