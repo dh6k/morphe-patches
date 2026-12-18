@@ -1,7 +1,10 @@
 name: Open a PR to main
 
 on:
-  push:
+  workflow_run:
+    workflows: ["CI"]
+    types:
+      - completed
     branches:
       - dev
   workflow_dispatch:
@@ -9,19 +12,52 @@ on:
 permissions:
   pull-requests: write
   contents: read
+  checks: read
 
 jobs:
   pull-request:
     name: Open pull request
     runs-on: ubuntu-latest
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_branch == 'dev')
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          ref: dev
+
+      - name: Verify CI unit tests and APK smoke checks passed on dev
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          HEAD_SHA=$(git rev-parse HEAD)
+          CHECK_RUNS=$(gh api "repos/${{ github.repository }}/commits/${HEAD_SHA}/check-runs")
+          REQUIRED_CHECKS=(
+            "Unit tests and build"
+            "APK smoke (Brave Stable)"
+            "APK smoke (Brave Beta)"
+            "APK smoke (Brave Nightly)"
+          )
+          for check_name in "${REQUIRED_CHECKS[@]}"; do
+            conclusion=$(jq -r --arg name "$check_name" '
+              [.check_runs[] | select(.name == $name) | select(.status == "completed")]
+              | sort_by(.completed_at)
+              | last
+              | .conclusion // "missing"
+            ' <<<"$CHECK_RUNS")
+            if [ "$conclusion" != "success" ]; then
+              echo "::error::Cannot promote dev to main: required check '${check_name}' has conclusion '${conclusion}' on ${HEAD_SHA}"
+              exit 1
+            fi
+            echo "[+] Verified check '${check_name}': ${conclusion}"
+          done
 
       - name: Open pull request
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          SOURCE_BRANCH: ${{ github.ref_name }}
+          SOURCE_BRANCH: dev
           TARGET_BRANCH: main
         run: |
           # Check if PR already exists (base=main, head=dev)
@@ -42,7 +78,7 @@ jobs:
             --base "$TARGET_BRANCH" \
             --head "$SOURCE_BRANCH" \
             --title 'chore: Merge branch `dev` to `main`' \
-            --body "When dev (pre-release) is ready, then merge this pull request to create a new stable release." \
+            --body "When dev (pre-release) is ready and all unit tests + Brave Stable/Beta/Nightly APK smoke checks pass, merge this pull request to create a new stable release." \
             || {
               echo "::error::Pull request creation failed. Ensure 'Allow GitHub Actions to create and approve pull requests' is enabled in the repo Settings > Actions > General > Workflow permissions"
               exit 1

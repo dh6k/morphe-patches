@@ -2,6 +2,15 @@ package app.morphe.patches.brave
 
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patches.declaredField
+import com.android.tools.smali.dexlib2.AccessFlags
+import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
+import com.android.tools.smali.dexlib2.immutable.ImmutableMethodImplementation
+import com.android.tools.smali.dexlib2.immutable.ImmutableMethodParameter
+import com.android.tools.smali.dexlib2.immutable.instruction.ImmutableInstruction10x
+import com.android.tools.smali.dexlib2.immutable.instruction.ImmutableInstruction21c
+import com.android.tools.smali.dexlib2.immutable.reference.ImmutableStringReference
+import com.android.tools.smali.dexlib2.immutable.reference.ImmutableTypeReference
 import org.w3c.dom.Element
 import java.io.ByteArrayInputStream
 import javax.xml.parsers.DocumentBuilderFactory
@@ -12,6 +21,104 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class MockBraveOriginPremiumPatchTest {
+    @Test
+    fun `constStrings extracts string literals and ignores non-string or abstract methods`() {
+        val methodWithStrings = ImmutableMethod(
+            "Lorg/chromium/chrome/browser/brave_origin/OriginHelper;",
+            "getIsSubscriptionActive",
+            listOf(ImmutableMethodParameter("Lorg/chromium/chrome/browser/profiles/Profile;", emptySet(), null)),
+            "Z",
+            AccessFlags.PUBLIC.value or AccessFlags.STATIC.value,
+            emptySet(),
+            emptySet(),
+            ImmutableMethodImplementation(
+                3,
+                listOf(
+                    ImmutableInstruction21c(
+                        Opcode.CONST_STRING,
+                        0,
+                        ImmutableStringReference("brave.origin.subscription_active_android"),
+                    ),
+                    ImmutableInstruction21c(
+                        Opcode.CONST_CLASS,
+                        1,
+                        ImmutableTypeReference("Ljava/lang/String;"),
+                    ),
+                    ImmutableInstruction21c(
+                        Opcode.CONST_STRING,
+                        1,
+                        ImmutableStringReference("getIsSubscriptionActive prefs are unavailable"),
+                    ),
+                    ImmutableInstruction10x(Opcode.RETURN_VOID),
+                ),
+                emptyList(),
+                emptyList(),
+            ),
+        )
+        assertEquals(
+            listOf(
+                "brave.origin.subscription_active_android",
+                "getIsSubscriptionActive prefs are unavailable",
+            ),
+            methodWithStrings.constStrings(),
+        )
+
+        val abstractMethod = ImmutableMethod(
+            "Lorg/chromium/chrome/browser/brave_origin/OriginHelper;",
+            "abstractCheck",
+            emptyList<ImmutableMethodParameter>(),
+            "Z",
+            AccessFlags.PUBLIC.value or AccessFlags.ABSTRACT.value,
+            emptySet(),
+            emptySet(),
+            null,
+        )
+        assertEquals(emptyList(), abstractMethod.constStrings())
+    }
+
+    @Test
+    fun `requireLocalRegisters enforces minimum locals and rejects missing implementation`() {
+        val validStatic = ImmutableMethod(
+            "Ltest/Gatekeeper;",
+            "isDisabled",
+            listOf(ImmutableMethodParameter("Lorg/chromium/chrome/browser/profiles/Profile;", emptySet(), null)),
+            "Z",
+            AccessFlags.PUBLIC.value or AccessFlags.STATIC.value,
+            emptySet(),
+            emptySet(),
+            ImmutableMethodImplementation(3, listOf(ImmutableInstruction10x(Opcode.RETURN_VOID)), emptyList(), emptyList()),
+        )
+        requireLocalRegisters(validStatic, minLocals = 2, label = "valid gatekeeper")
+
+        val tooFewLocals = ImmutableMethod(
+            "Ltest/Gatekeeper;",
+            "isDisabled",
+            listOf(ImmutableMethodParameter("Lorg/chromium/chrome/browser/profiles/Profile;", emptySet(), null)),
+            "Z",
+            AccessFlags.PUBLIC.value,
+            emptySet(),
+            emptySet(),
+            ImmutableMethodImplementation(3, listOf(ImmutableInstruction10x(Opcode.RETURN_VOID)), emptyList(), emptyList()),
+        )
+        assertFailsWith<PatchException> {
+            requireLocalRegisters(tooFewLocals, minLocals = 2, label = "insufficient locals")
+        }
+
+        val noImpl = ImmutableMethod(
+            "Ltest/Gatekeeper;",
+            "isDisabled",
+            emptyList<ImmutableMethodParameter>(),
+            "Z",
+            AccessFlags.PUBLIC.value or AccessFlags.ABSTRACT.value,
+            emptySet(),
+            emptySet(),
+            null,
+        )
+        assertFailsWith<PatchException> {
+            requireLocalRegisters(noImpl, minLocals = 2, label = "missing impl")
+        }
+    }
+
     @Test
     fun `step 4 fingerprint expects String then Profile parameter order`() {
         assertEquals("V", purchaseDataHookFingerprint.declaredField("returnType"))
